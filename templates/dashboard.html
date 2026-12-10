@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Code Review System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>Automated Code Review Dashboard</h1>
+        <p>Welcome, {{ username }}!</p>
+        <a href="/logout">Logout</a>
+    </header>
+
+    <main>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <h2>Submit Code for Review</h2>
+
+        <form action="/review" method="POST">
+            <textarea name="code"
+                      placeholder="Paste your Python code here..."
+                      rows="10" required></textarea>
+            <button type="submit">Review Code</button>
+        </form>
+
+        {% if issues %}
+            <h3>Code Review Results</h3>
+            {% for issue in issues %}
+                <p>{{ issue }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <hr>
+
+        <h2>Report a Bug</h2>
+
+        <form action="/add_bug" method="POST">
+            <input type="text" name="title"
+                   placeholder="Bug title" required>
+
+            <textarea name="description"
+                      placeholder="Describe the bug" required></textarea>
+
+            <button type="submit">Add Bug</button>
+        </form>
+
+        <hr>
+
+        <h2>Bug Statistics</h2>
+
+        <div class="bug-stats">
+            <div class="stat-card">
+                Total Bugs: {{ total }}
+            </div>
+
+            <div class="stat-card">
+                Pending: {{ pending }}
+            </div>
+
+            <div class="stat-card">
+                In Progress: {{ progress }}
+            </div>
+
+            <div class="stat-card">
+                Fixed: {{ fixed }}
+            </div>
+        </div>
+
+        <hr>
+
+        <h2>Bug Tracking</h2>
+
+        <input type="text"
+               id="bugSearch"
+               placeholder="Search bugs by title..."
+               onkeyup="searchBugs()">
+
+        {% for bug in bugs %}
+
+            <div class="bug-card">
+
+                <h3>{{ bug['title'] }}</h3>
+
+                <p>{{ bug['description'] }}</p>
+
+                <p>Status: {{ bug['status'] }}</p>
+
+                <form action="/update_status/{{ bug['id'] }}"
+                      method="POST">
+
+                    <select name="status">
+                        <option value="Pending"
+                            {% if bug['status'] == 'Pending' %}selected{% endif %}>
+                            Pending
+                        </option>
+
+                        <option value="In Progress"
+                            {% if bug['status'] == 'In Progress' %}selected{% endif %}>
+                            In Progress
+                        </option>
+
+                        <option value="Fixed"
+                            {% if bug['status'] == 'Fixed' %}selected{% endif %}>
+                            Fixed
+                        </option>
+                    </select>
+
+                    <button type="submit">Update Status</button>
+
+                </form>
+
+                <form action="/delete_bug/{{ bug['id'] }}"
+                      method="POST"
+                      onsubmit="return confirm('Are you sure you want to delete this bug?');">
+
+                    <button type="submit" class="delete-button">
+                        Delete Bug
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% else %}
+
+            <p>No bugs reported yet.</p>
+
+        {% endfor %}
+
+    </main>
+
+    <script>
+    function searchBugs() {
+        let input = document.getElementById("bugSearch").value.toLowerCase();
+
+        let bugs = document.querySelectorAll(".bug-card");
+
+        bugs.forEach(function(bug) {
+            let title = bug.querySelector("h3").innerText.toLowerCase();
+
+            bug.style.display = title.includes(input) ? "block" : "none";
+        });
+    }
+    </script>
+
+</body>
+</html>
